@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VIP Birthday Countdown - Meerub</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  background:linear-gradient(135deg,#ff5f6d,#ffc371,#6a11cb,#2575fc,#ff9a9e,#fad0c4);
+  background-size:600% 600%;
+  animation:bgGradient 6s linear infinite;
+}
+
+@keyframes bgGradient{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* CENTER CONTENT */
+.container{
+  width:90%;
+  max-width:1100px;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:#fff;
+  z-index:10;
+}
+
+/* TEXT */
+h1{font-size:clamp(32px,6vw,78px);}
+.name{font-size:clamp(42px,8vw,95px);font-weight:900;}
+.age{font-size:clamp(20px,4vw,38px);}
+.dua{font-size:clamp(18px,3.8vw,34px);line-height:1.6;color:#fffacd;}
+.timer{font-size:clamp(36px,8vw,68px);color:#ffeb3b;font-weight:bold;}
+.sher{font-size:clamp(16px,3vw,30px);margin-top:15px;}
+
+.cake-container{margin:15px 0;}
+.heart-main{
+  font-size:clamp(60px,15vw,120px);
+  animation:pulseHeart 1.5s infinite alternate;
+}
+
+@keyframes pulseHeart{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.2);}
+  100%{transform:scale(1);}
+}
+
+/* FALLING BASE */
+.falling{
+  position:absolute;
+  top:-120px;
+  will-change:transform;
+  contain:layout paint;
+  pointer-events:none;
+  opacity:0.95;
+  z-index:1;
+}
+
+/* MULTI DIRECTION GPU-FRIENDLY */
+@keyframes fallDown{
+  to{transform:translate3d(0,130vh,0);}
+}
+@keyframes fallLeft{
+  to{transform:translate3d(110vw,130vh,0);}
+}
+@keyframes fallRight{
+  to{transform:translate3d(-110vw,130vh,0);}
+}
+/* BOTTOM TO TOP */
+@keyframes riseUp{
+  from{transform:translate3d(0,130vh,0);}
+  to{transform:translate3d(0,-100px,0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="container">
+  <div class="timer" id="timer">10</div>
+</div>
+
+<div id="rain"></div>
+
+<script>
+let countdown=10;
+const timer=document.getElementById("timer");
+const container=document.getElementById("container");
+
+const interval=setInterval(()=>{
+  if(countdown>0){
+    timer.textContent=countdown--;
+  }else{
+    clearInterval(interval);
+    timer.textContent="12:00 AM 27 December";
+    setTimeout(startBirthday,1500);
+  }
+},1000);
+
+function startBirthday(){
+  container.innerHTML=`
+    <h1>🎉 Happy Birthday 🎉</h1>
+    <div class="name">Meerub</div>
+    <div class="age">18 Years Young ✨</div>
+    <div class="dua">
+      🌸 May Allah bless you with endless smiles 😊<br>
+      💖 Love, peace & joy 🌈<br>
+      🙏 Health, wisdom & success 🏆<br>
+      ✨ Dreams come true 💫
+    </div>
+    <div class="cake-container">
+      <div class="heart-main">❤️</div>
+    </div>
+    <div class="sher">🌹 Khushiyo se bhari rahe zindagi 🌹</div>
+  `;
+  startHeavyRain();
+  spawnRisingBalloons();
+}
+
+/* 🔥 HEAVY RAIN ENGINE (TOP-DOWN) */
+function startHeavyRain(){
+  const rain=document.getElementById("rain");
+  const emojis=["🎉","🎂","🎈","💖","✨","🎁","😍","🌸","🍰","🎶"];
+  const hearts=["❤️","💗","💓","💞"];
+  const colors=["#ff5f6d","#6a11cb","#2575fc","#ffe600","#ff69b4","#00ffcc"];
+  const anims=["fallDown","fallLeft","fallRight"];
+  const isMobile=window.innerWidth<600;
+
+  setInterval(()=>{
+    for(let i=0;i<16;i++){
+      const el=document.createElement("div");
+      el.className="falling";
+      el.style.left=Math.random()*100+"%";
+      el.style.animationName=anims[Math.floor(Math.random()*anims.length)];
+      el.style.animationDuration=(isMobile?1.8:3.5)+"s";
+
+      const type=Math.random();
+      if(type<0.25){
+        el.textContent="🎈"; // balloon
+        el.style.fontSize=(20+Math.random()*28)+"px";
+      }else if(type<0.5){
+        el.style.background=colors[Math.floor(Math.random()*colors.length)]; // circle
+        el.style.width=(10+Math.random()*18)+"px";
+        el.style.height=(10+Math.random()*18)+"px";
+        el.style.borderRadius="50%";
+      }else if(type<0.75){
+        el.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+        el.style.fontSize=(18+Math.random()*26)+"px";
+      }else{
+        el.textContent=hearts[Math.floor(Math.random()*hearts.length)];
+        el.style.fontSize=(20+Math.random()*28)+"px";
+      }
+
+      rain.appendChild(el);
+      setTimeout(()=>el.remove(),4000);
+    }
+  },350);
+}
+
+/* 🔹 BOTTOM → TOP BALLOON */
+function spawnRisingBalloons(){
+  const rain=document.getElementById("rain");
+  const isMobile=window.innerWidth<600;
+
+  setInterval(()=>{
+    const el=document.createElement("div");
+    el.className="falling";
+    el.textContent="🎈"; // balloon
+    el.style.fontSize=(22+Math.random()*18)+"px";
+    el.style.left=Math.random()*100+"%";
+    el.style.bottom="-50px";  
+    el.style.top="auto";
+    el.style.animationName="riseUp";
+    el.style.animationDuration=(isMobile?2.5:5)+"s";
+    el.style.animationTimingFunction="linear";
+
+    rain.appendChild(el);
+    setTimeout(()=>el.remove(),5000);
+  },2800);
+}
+</script>
+
+</body>
+</html>
